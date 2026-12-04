@@ -1,0 +1,5 @@
+@echo off
+cd /d "%~dp0"
+where py >nul 2>nul
+if %errorlevel%==0 (start "" http://localhost:8080 & py -3 -m http.server 8080) else (start "" http://localhost:8080 & python -m http.server 8080)
+pause
