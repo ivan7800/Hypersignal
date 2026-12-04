@@ -1,5 +1,11 @@
 # Changelog
 
+## R10 — Arcade Modes
+- Normal conserva selección y progreso de R9. Pure y Endurance encadenan sectores desde el primero, acumulando puntuación y escudos.
+- Endurance empieza con tres escudos y elimina los dos tipos de recuperación.
+- Estadísticas y cinco logros independientes por modo, récords separados, menú y opción de abandonar una partida.
+- Diez nuevas pruebas de los modos; PWA actualizada.
+
 ## R9 — Psychedelic Soundtrack
 - 50 levels, 8 environment families, 30 enemies, 12 power-ups, 25 procedural music cues and 21 sound effects.
 - Migrated the original game and automated tests to Hypersignal main. Standalone HTML retained.

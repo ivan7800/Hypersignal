@@ -7,3 +7,5 @@
 .level-picker{margin:12px 0}.level-picker label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:#b9b7e6}.level-picker select{width:100%;margin-top:5px;padding:8px;background:#1a1233;color:#f5f4ff;border:1px solid #6745b1;border-radius:4px;font:inherit}#panel{max-height:96vh;overflow:auto}
 
 .audio-mix{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:12px 0 16px;font-size:12px;color:#c2b9dc}.audio-mix .track{grid-column:1/-1;color:#70f5dc;font:11px monospace;letter-spacing:1px;margin-bottom:4px}.audio-mix label{grid-column:1/-1;display:flex;justify-content:space-between}.audio-mix input{grid-column:1/-1;width:100%;margin:0;accent-color:#70f5dc}.audio-mix output{font-variant-numeric:tabular-nums;color:#f8eab9}
+
+.mode-picker p,.run-stats p{font-size:11px;margin:6px 0;color:#c2b9dc}.run-stats{margin:8px 0;font-size:12px;color:#70f5dc}.run-stats summary{cursor:pointer}.level-picker select:disabled{opacity:.55}#abandon{margin-top:8px;width:100%;padding:8px;background:#1a1233;color:#ffb5ce;border:1px solid #6745b1;border-radius:4px}#abandon[hidden]{display:none}
