@@ -1,27 +1,28 @@
-# HYPER SIGNAL 81 — R16
+# HYPER SIGNAL 81 — Complete Edition 2.0 GOLD
 
 Arcade 3D de avance automático con código, gráficos y audio propios, inspirado en las mecánicas generales de Polybius (2017). Proyecto independiente sin afiliación con Llamasoft.
 
 ## Jugar
 
-https://ivan7800.github.io/Hypersignal/.
+**https://ivan7800.github.io/Hypersignal/**
 
-Abrir `JUGAR.html` directamente o ejecutar `start-windows.bat` / `start-linux.sh` con Python 3.
+También puedes abrir `JUGAR.html` o ejecutar `start-windows.bat` / `start-linux.sh` con Python 3.
 
-- 50 niveles, 8 familias geométricas, 30 enemigos, 12 potenciadores y 25 temas procedurales.
-- Flechas o A/D para pilotar, espacio para disparar, W/arriba para saltar, P/Escape para pausa. Mando: stick, A/RT, B y Start. Táctil: arrastrar y botón de salto.
-- R10 añade tres modos y récords independientes. GPU física, mando y PWA publicada pendientes de aceptación.
+- 50 niveles, 8 arquitecturas, 30 enemigos, 12 potenciadores, 25 temas procedurales.
+- Normal (campaña), Pure (puntuación continua) y Endurance (supervivencia).
+- Normal: Relajado, Equilibrado (predeterminado) y Clásico. Desbloqueos compartidos y récords separados.
+- Teclado: flechas/A/D, espacio, W/arriba y P/Escape.
+- Mando estándar: stick/cruceta, A/RT, B y Start; botones reasignables.
+- Táctil: arrastre o botones simultáneos de dirección, disparo y salto, con tamaño y visibilidad configurables.
+- Resolución configurable, color estable, halo neón y volumen independiente.
+- PWA instalable en navegadores compatibles, caché offline tras precarga. En iPhone/iPad: Safari → Compartir → Añadir a pantalla de inicio.
+
+## Versión y calidad
+
+2.0.0 GOLD es la edición aprobada por el propietario tras su valoración positiva de R16. No introduce cambios en la jugabilidad. Se mantienen los identificadores de almacenamiento: progreso, récords y ajustes existentes. Pure y Endurance no permiten recuperar una partida continua tras cerrar el navegador.
+
+R16 superó 121 pruebas de Node, la reproducción del HTML autónomo y las pruebas de Chromium, Firefox y WebKit. La CI vuelve a comprobar la edición de lanzamiento. Las pruebas de navegador emuladas no acreditan rendimiento ni compatibilidad universal en dispositivos físicos. El propietario ha aprobado el lanzamiento, pero no se han documentado mediciones de FPS ni una matriz de dispositivos físicos ni una partida humana completa. Consulta [aceptación y límites](docs/ACCEPTANCE.md).
 
 ## Desarrollo
 
-`main` es la rama de referencia. Mantener el código modular, la edición autónoma y las rutas relativas para Pages. Modos: Normal (selección desbloqueada), Pure (50 sectores desde el primero, puntuación y escudos acumulados), Endurance (tres escudos, sin recuperación). Los modos continuos no se guardan al cerrar el navegador; el progreso de Normal y estadísticas sí. R11 añade selección de mando conectado, cruceta, zona muerta configurable, botones táctiles simultáneos, perfiles de resolución y controles de instalación y pantalla completa. La caché se prepara tras la primera visita por HTTPS; la instalación depende del navegador. La compatibilidad física y la prueba offline publicada están pendientes. R12 añade pruebas adversariales, recuperación del contexto WebGL, manejo de entradas inválidas, navegación de selectores mediante cruceta y comprobaciones de navegador con Playwright en CI. La aceptación en dispositivos físicos, la mezcla musical y el parecido jugable con la referencia siguen pendientes.
-
-
-
-R13 añade ocho familias de materiales geométricos, marcas de aproximación a puertas, perspectiva dependiente de velocidad y nuevos detalles de nave. El modo de color estable mantiene la perspectiva fija. No modifica la simulación ni el contenido de campaña.
-
-R14 diferencia los 21 modelos anteriormente parametrizados mediante geometrías originales explícitas, añade indicadores de blindaje, efectos locales por evento y marcas de transición entre sectores. Conserva todos los patrones, colisiones y puntuaciones. La calidad artística y el rendimiento en GPU física requieren aceptación manual.
-
-R15: Normal permite Relajado (disparo automático y recuperación 2 escudos por cuarto), Equilibrado (predeterminado: velocidad gradual, margen de puerta mayor y recuperación de 1 escudo por cuarto), Clásico (reglas anteriores). Tres recuperaciones máximas por nivel, nunca resucitan. Desbloqueos compartidos y récords separados por dificultad; Pure/Endurance mantienen reglas clásicas. No se garantiza dificultad humana mediante pruebas automáticas.
-
-R16: controles táctiles automáticos, visibles u ocultos, tres tamaños, márgenes seguros, orientación adaptable y reasignación de disparo/salto/pausa para mandos con distribución estándar. Se guarda la configuración. CI incorpora Chromium, Firefox y WebKit; WebKit de escritorio emulado no equivale a Safari real de iOS. El juego sigue siendo una candidata a GOLD hasta aceptación física.
+`main` es la rama de referencia. Ejecutar `npm test` y `python3 tools/build-standalone.py` antes de publicar. Mantener las rutas relativas de Pages y la caché aislada. El mantenimiento posterior se limitará a defectos reproducibles y mejoras justificadas. Conservar los perfiles de dificultad, controles, campaña y datos de guardado.

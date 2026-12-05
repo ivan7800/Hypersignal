@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 GOLD — Complete Edition
+- Owner-approved release based on R16, with unchanged game mechanics, content, visuals, audio and input mappings.
+- Release identification, package version, scoped cache revision and standalone HTML synchronized.
+- 121 automated tests and Chromium, Firefox and WebKit checks passed on R16; release CI revalidates the final build.
+- Owner reports the game plays very well and explicitly requests GOLD. Specific physical-device, performance, musical and full-campaign human measurements remain unrecorded; see docs/ACCEPTANCE.md.
+
 ## R16 — Universal Compatibility
 - Safe-area and dynamic viewport layout for touch devices; portrait/landscape status.
 - Persistent touch visibility and size, controller action remapping, independent pointer tracking.
