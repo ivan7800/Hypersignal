@@ -1,5 +1,11 @@
 # Changelog
 
+## R14 — Premium Arcade
+- 21 individually authored enemy silhouettes replacing the shared procedural template; all nine original models retained.
+- Local event-specific effects, armor indicators and sector-entry floor markers.
+- Four regression tests covering geometry, silhouettes, effect bounds and unchanged simulation.
+- No changes to campaign, collision rules, music or controls.
+
 ## R13 — Spectral Velocity
 - Eight authored surface materials with distinct geometric markings instead of a uniform grid.
 - Speed-dependent perspective shared by GPU and software, fixed in stable mode.

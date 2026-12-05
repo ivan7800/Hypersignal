@@ -34,6 +34,13 @@ export function trackMaterial(style,j,row,baseHue,reduced=false){
   const h=reduced?.66:((baseHue+j*.013+v*.08+1)%1+1)%1;
   return {motif:m.motif,fill:hue(h,.78,m.base+m.contrast*v),edge:hue(reduced?.57:(h+m.accent)%1,.83,reduced?.40:.58),detail:hue(reduced?.62:(h+.5)%1,.77,reduced?.32:.47)};
 }
+// Local effects decay continuously and stay spatially anchored; no full-screen flashes.
+export function effectProfile(f,reduced=false){
+ const t=Math.max(0,Math.min(.65,Number.isFinite(f.t)?f.t:0)),fade=Math.max(0,1-t/.65);
+ const types={kill:[C.gold,8,18,false],armor:[C.purple,3,6,false],gate:[C.cyan,5,0,true],hit:[C.pink,4,0,false],pad:[C.gold,4,0,true],jump:[C.cyan,3,0,true],shield:[C.lime,3,0,false],repair:[C.lime,3,0,false]};
+ const [color,growth,fragments,flat]=types[f.kind]||[C.cyan,3,0,false];
+ return {color:color.slice(),radius:.48+t*growth*(reduced?.65:1),fade:fade*(reduced?.62:1),fragments:reduced?Math.min(4,fragments):fragments,segments:reduced?8:16,flat};
+}
 // All track geometry, targets, gates, shots and ship use the same surface map.
 export function surfacePoint(x,y,z,worldZ,zones){const {k,amp}=profile(worldZ,zones);const t=x*k;const wave=amp*Math.sin(worldZ*.027);return [Math.abs(k)<1e-7?x:Math.sin(t)/k-y*Math.sin(t),wave+(Math.abs(k)<1e-7?0:(1-Math.cos(t))/k)+y*Math.cos(t),z]}
 export function warpVertices(a,worldZ,zones){for(let i=0;i<a.length;i+=6){const p=surfacePoint(a[i],a[i+1],a[i+2],worldZ+a[i+2],zones);a[i]=p[0];a[i+1]=p[1] ;}return a}
@@ -50,7 +57,7 @@ export class Renderer{
  box(a,x,y,z,w,h,d,c){let p=[];for(let k=0;k<8;k++)p.push([x+(k&1?w:-w),y+(k&2?h:-h),z+(k&4?d:-d)]);for(const [i,f] of [[0,[0,1,3,2]],[1,[4,6,7,5]],[2,[0,4,5,1]],[3,[2,3,7,6]],[4,[0,2,6,4]],[5,[1,5,7,3]]])this.quad(a,...f.map(j=>p[j]),mul(c,.45+i*.1))}
  // Faceted original enemy meshes with readable silhouettes, no external assets.
  ring(a,l,x,y,z,r,w,c,angle=0){for(let i=0;i<12;i++){const t=angle+i*Math.PI/6,u=t+Math.PI/6;const p=(v,rad,d)=>[x+Math.cos(v)*rad,y+Math.sin(v)*rad,z+d];this.quad(a,p(t,r,-w),p(u,r,-w),p(u,r*.68,-w),p(t,r*.68,-w),mul(c,.65+i%3*.15));this.quad(a,p(t,r,-w),p(u,r,-w),p(u,r,w),p(t,r,w),mul(c,.45));this.line(l,p(t,r,-w-.02),p(u,r,-w-.02),c)}}
- enemy(a,l,o,g,z){const {x,y}=enemyPose(o,g.z,g.zones),spin=g.time*1.4+(o.phase??0);const d=(xx,yy,zz,r,c)=>this.diamond(a,x+xx,y+yy,z+zz,r,c);const b=(xx,yy,zz,w,h,dep,c)=>this.box(a,x+xx,y+yy,z+zz,w,h,dep,c);const ring=(r,w,c)=>this.ring(a,l,x,y,z,r,w,c,spin);
+ enemy(a,l,o,g,z){const {x,y}=enemyPose(o,g.z,g.zones),spin=g.time*1.4+(o.phase??0);const d=(xx,yy,zz,r,c)=>this.diamond(a,x+xx,y+yy,z+zz,r,c);const b=(xx,yy,zz,w,h,dep,c)=>this.box(a,x+xx,y+yy,z+zz,w,h,dep,c);const ring=(r,w,c)=>this.ring(a,l,x,y,z,r,w,c,spin);const point=v=>[x+v[0],y+v[1],z+v[2]];const edge=(u,v,c)=>this.line(l,point(u),point(v),c);const fin=(ax,ay,az,bx,by,bz,cx,cy,cz,c)=>this.tri(a,point([ax,ay,az]),point([bx,by,bz]),point([cx,cy,cz]),c);
  switch(o.kind){
  case 'orb':d(0,0,0,1.05,C.cyan);ring(1.3,.15,C.purple);break;
  case 'dart':d(0,0,-.35,.8,C.gold);for(const side of [-1,1]){this.tri(a,[x,y+.38,z-1.6],[x+side*1.55,y-.3,z+.8],[x,y+.1,z+1.15],C.pink);this.tri(a,[x,y-.45,z-1.6],[x+side*1.55,y-.3,z+.8],[x,y+.1,z+1.15],C.purple)}break;
@@ -61,8 +68,29 @@ export class Renderer{
  case 'wheel':ring(1.25,.24,C.lime);d(0,0,0,.4,C.pink);for(let i=0;i<4;i++){let t=spin+i*Math.PI/2;d(Math.cos(t)*1.25,Math.sin(t)*1.25,0,.22,C.white)}break;
  case 'swarm':for(let i=0;i<3;i++){let t=spin+i*Math.PI*2/3;d(Math.cos(t)*.7,Math.sin(t)*.65,(i-1)*.25,.43,i%2?C.gold:C.pink)}break;
  case 'spire':b(0,0,0,.48,1.05,.48,C.purple);d(0,.82,0,.66,C.gold);d(0,-.75,0,.4,C.pink);ring(1.05,.18,C.cyan);break;
- default:{const m=ENEMIES[o.kind].mesh,c=hue((m*.137+.12)%1,.85,.58),c2=hue((m*.137+.48)%1,.8,.58),n=3+m%7;d(0,0,0,.45+(m%3)*.17,c);for(let j=0;j<n;j++){const t=spin+j*2*Math.PI/n,rad=.8+(m%4)*.13,xx=Math.cos(t)*rad,yy=Math.sin(t)*rad*.7;if(m%3===0)b(xx,yy,0,.22,.24,.63,c2);else if(m%3===1)d(xx,yy,(j%2-.5)*.8,.34,c2);else{this.tri(a,[x,y,z-.7],[x+xx*1.5,y+yy*1.5,z+.4],[x+xx*.65,y+yy*.65,z+1.2],c2);this.line(l,[x,y,z-.7],[x+xx*1.5,y+yy*1.5,z+.4],C.white)}}if(m%2===0)ring(1.38,.13,c);break;}
- }if((o.hp??ENEMIES[o.kind].hp)<ENEMIES[o.kind].hp)this.line(l,[x-.6,y+1.2,z],[x+.6,y+1.2,z],C.gold)
+ case 'comet':d(0,0,-.45,.52,C.gold);for(const side of [-1,1]){fin(0,.14,-1.05,side*.82,0,.36,side*.28,0,1.35,C.pink);b(side*.22,0,.68,.11,.13,.48,C.cyan)}break;
+ case 'lotus':d(0,0,0,.53,C.white);for(let i=0;i<5;i++){const t=spin+i*Math.PI*2/5,xx=Math.cos(t),yy=Math.sin(t);fin(xx*.28,yy*.28,-.38,xx*1.25,yy*1.25,.04,xx*.55,yy*.55,.76,C.pink);d(xx*.89,yy*.89,.14,.19,C.gold)}break;
+ case 'razor':b(0,0,0,.28,.32,.88,C.purple);for(const side of [-1,1]){fin(side*.22,.15,-1.08,side*1.36,-.04,.42,side*.38,-.16,.83,C.cyan);fin(side*.22,-.15,-1.08,side*1.36,-.04,.42,side*.38,-.16,.83,C.white)}break;
+ case 'anchor':b(0,0,0,.36,.78,.42,C.purple);b(0,-.68,0,.95,.19,.4,C.gold);for(const side of [-1,1]){b(side*.84,-.32,0,.22,.52,.33,C.pink);d(side*.85,.24,-.02,.25,C.white)}d(0,.78,-.13,.37,C.cyan);break;
+ case 'kite':fin(0,.32,-1.05,-1.37,0,.16,0,-.37,.92,C.cyan);fin(0,.32,-1.05,1.37,0,.16,0,-.37,.92,C.purple);d(0,.08,-.18,.38,C.white);for(const side of [-1,1])fin(side*.75,0,.15,side*1.1,-.28,.97,side*.22,0,.7,C.gold);break;
+ case 'atom':d(0,0,0,.55,C.lime);for(let i=0;i<3;i++){const t=spin+i*Math.PI*2/3;for(let j=0;j<12;j++){const point=a=>[Math.cos(a)*1.12,Math.sin(a)*.69*Math.cos(t),Math.sin(a)*.69*Math.sin(t)];const u=point(j*Math.PI/6),v=point((j+1)*Math.PI/6);edge(u,v,C.cyan)}d(Math.cos(t)*1.08,Math.sin(t)*.69,Math.sin(t*2)*.48,.21,C.white)}break;
+ case 'trident':b(0,-.2,0,.31,.2,.85,C.purple);for(const side of [-1,0,1]){const xx=side*.78;d(xx,.1,-.35,.4,C.gold);fin(xx-.17,0,.1,xx+.17,0,.1,xx,.22,-1.25,C.white);b(xx,-.13,.48,.15,.13,.48,C.pink)}break;
+ case 'crown':b(0,-.24,0,.85,.23,.55,C.gold);for(let i=0;i<5;i++){const xx=(i-2)*.37;fin(xx-.18,-.03,-.52,xx+.18,-.03,-.52,xx,.83-Math.abs(i-2)*.1,-.12,C.gold);d(xx,.4,.32,.17,C.pink)}d(0,-.02,-.64,.3,C.cyan);break;
+ case 'relay':b(0,0,0,.33,.33,.55,C.purple);for(const side of [-1,1]){b(side*.75,0,0,.22,.64,.14,C.cyan);edge([side*.32,0,0],[side*.75,0,0],C.white);d(side*.75,.67,0,.16,C.gold)}break;
+ case 'vortex':ring(1.14,.19,C.purple);d(0,0,0,.42,C.white);for(let i=0;i<4;i++){const t=spin+i*Math.PI/2,xx=Math.cos(t),yy=Math.sin(t),u=t+.82;fin(xx*.28,yy*.28,-.65,xx*1.18,yy*1.18,.04,Math.cos(u)*.93,Math.sin(u)*.93,.48,C.cyan)}break;
+ case 'needle':d(0,0,-.55,.29,C.white);b(0,0,.08,.18,.18,.85,C.gold);for(const side of [-1,1])fin(0,0,-1.5,side*.52,0,.68,0,.2,.38,C.pink);break;
+ case 'beacon':b(0,0,0,.46,.56,.46,C.purple);d(0,.79,0,.47,C.gold);for(const side of [-1,1]){b(side*.72,-.26,0,.12,.43,.12,C.cyan);edge([side*.72,.16,0],[0,.8,0],C.white)}b(0,-.7,0,.79,.12,.6,C.lime);break;
+ case 'butterfly':b(0,0,0,.16,.28,.65,C.white);for(const side of [-1,1]){const lift=.16*Math.sin(spin);fin(0,.1,-.4,side*1.35,.4+lift,-.5,side*.74,0,.31,C.pink);fin(0,-.13,.25,side*.94,-.35+lift,.61,side*.47,0,1.0,C.purple);edge([0,0,0],[side*1.35,.4+lift,-.5],C.gold)}break;
+ case 'crystal':d(0,0,0,.81,C.cyan);for(const side of [-1,1]){d(side*.57,.32,.24,.43,C.purple);d(side*.4,-.41,-.22,.31,C.white)}edge([0,-.9,0],[0,.9,0],C.gold);break;
+ case 'turbine':ring(.96,.28,C.gold);d(0,0,0,.38,C.cyan);for(let i=0;i<6;i++){const t=spin+i*Math.PI/3,u=t+.55;fin(Math.cos(t)*.34,Math.sin(t)*.34,-.42,Math.cos(t)*1.23,Math.sin(t)*1.23,0,Math.cos(u)*.92,Math.sin(u)*.92,.55,C.purple)}break;
+ case 'satellite':b(0,0,0,.38,.38,.45,C.gold);for(const side of [-1,1]){b(side*.91,0,.1,.49,.11,.54,C.cyan);for(let j=-1;j<=1;j++)edge([side*.48,.12,j*.35],[side*1.38,.12,j*.35],C.purple);edge([side*.35,0,0],[side*.48,0,0],C.white)}d(0,.5,-.05,.17,C.white);break;
+ case 'hammer':b(0,-.2,0,.24,.72,.28,C.purple);b(0,.42,0,1.19,.33,.45,C.gold);for(const side of [-1,1])b(side*1.03,.42,-.01,.22,.39,.53,C.pink);d(0,-.83,0,.24,C.cyan);break;
+ case 'pulselet':d(0,0,0,.47,C.pink);for(let i=0;i<4;i++){const t=spin+i*Math.PI/2,xx=Math.cos(t),yy=Math.sin(t);d(xx*.82,yy*.82,.03,.24,C.cyan);edge([xx*.24,yy*.24,0],[xx*.82,yy*.82,.03],C.white)}break;
+ case 'eclipse':ring(1.27,.23,C.purple);d(.22*Math.cos(spin),.22*Math.sin(spin),-.25,.76,[.15,.12,.31]);for(let i=0;i<5;i++){const t=spin+i*Math.PI/5;d(Math.cos(t)*1.03,Math.sin(t)*1.03,-.24,.15,C.gold)}break;
+ case 'tetra':{const points=[[0,1.02,0],[-.91,-.52,-.65],[.91,-.52,-.65],[0,-.52,1.05]];for(const [i,face] of [[0,[0,1,2]],[1,[0,2,3]],[2,[0,3,1]],[3,[1,3,2]]])fin(...face.flatMap(j=>points[j]),[C.pink,C.purple,C.cyan,C.gold][i]);for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)edge(points[i],points[j],C.white);break}
+ case 'zenith':b(0,0,0,.41,.69,.41,C.purple);d(0,.84,0,.46,C.gold);for(const side of [-1,1]){fin(side*.32,.56,0,side*1.23,-.26,.35,side*.39,-.56,-.56,C.cyan);d(side*.88,-.08,.16,.27,C.pink)}ring(1.08,.12,C.gold);break;
+ default:d(0,0,0,.65,C.white);break;
+ }const hp=o.hp??ENEMIES[o.kind].hp,maxHP=ENEMIES[o.kind].hp;if(maxHP>1){for(let i=0;i<maxHP;i++){const xx=x+(i-(maxHP-1)/2)*.42;this.line(l,[xx-.14,y+1.53,z-.1],[xx+.14,y+1.53,z-.1],i<hp?C.gold:mul(C.purple,.5))}}
  }
  gate(a,l,x,z,c){for(const sign of [-1,1]){let prev=null;for(let i=0;i<=7;i++){const t=i/7,xx=x+sign*(2.15+.95*t+.3*Math.sin(t*3)),yy=.1+4.4*t,w=.52*(1-t)+.06;const q=[[xx-w,yy,z-.42],[xx+w,yy,z-.42],[xx+w,yy,z+.42],[xx-w,yy,z+.42]];if(prev)for(let j=0;j<4;j++){let k=(j+1)%4;this.quad(a,prev[j],prev[k],q[k],q[j],mul(c,[1,.65,.4,.8][j]))}if(prev)this.line(l,prev[0],q[0],C.white);prev=q}this.box(a,x+sign*2.15,.18,z,.66,.18,.65,mul(c,.7));this.box(a,x+sign*2.15,.39,z,.36,.065,.69,C.gold);for(let i=1;i<6;i++){let t=i/7,xx=x+sign*(2.15+.95*t+.3*Math.sin(t*3)),yy=.1+4.4*t,w=.52*(1-t)+.06;this.line(l,[xx-w,yy,z-.44],[xx+w,yy,z-.44],C.gold)}}for(const side of [-1,1]){this.box(a,x+side*2.15,.18,z-.7,.45,.12,.08,C.cyan);this.diamond(a,x+side*3.13,4.52,z,.17,C.white)}this.line(l,[x-1.6,.13,z],[x+1.6,.13,z],C.cyan)}
  draw(g,reduced=false,enabled=true){const gl=this.gl,cv=this.canvas,dpr=graphicsScale(this.quality||'high',globalThis.devicePixelRatio||1,this.backend==='software'),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const visual=visualProfile(g,reduced,enabled);if(gl){this.prepare(w,h);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(this.cam,0,0);gl.uniform1f(this.aspect,w/h);gl.uniform1f(this.focal,visual.focal);}const a=[],l=[],base=Math.floor(g.z/5)*5;const floor=()=>0;
@@ -85,6 +113,8 @@ export class Renderer{
    if(j===-5||j===4)line([j===-5?x:x2,z],[j===-5?x:x2,z+5],mul(C.white,.65));
   }
  }
+ // Sector entry markers: floor inlays only, preserving the navigable width.
+ for(const zone of g.zones.slice(1)){const z=zone.start-g.z;if(z<-8||z>180)continue;const color=hue(reduced?.57:(zone.hue+.18)%1,.76,.53);for(const side of [-1,1])for(let n=0;n<3;n++){const x=side*(11.7+n*.9);this.quad(a,[x-.18,.055,z-1],[x+.18,.055,z-1],[x+.18,.055,z+1],[x-.18,.055,z+1],mul(color,.6+n*.1));this.line(l,[x,.075,z-2],[x,.075,z+2],color)}}
  // Additional curved canopy, outside the playable surface, opens progressively.
  for(let k=-2;k<40;k++){const world=base+k*5,z=world-g.z;for(const side of [-1,1]){const edge=w=>15+profile(w,g.zones).tube*(RING_HALF-15);const e=edge(world),e2=edge(world+5);if(e<15.05&&e2<15.05)continue;for(let j=0;j<7;j++){let x=side*(15+(e-15)*j/7),x2=side*(15+(e-15)*(j+1)/7),x3=side*(15+(e2-15)*(j+1)/7),x4=side*(15+(e2-15)*j/7);const c=hue(reduced?.66:(.51+j*.037+world*.0002)%1,.86,(j+k+400)%2?.17:.28);this.quad(a,[x,0,z],[x2,0,z],[x3,0,z+5],[x4,0,z+5],c);this.line(l,[x,.035,z],[x2,.035,z],mul(C.cyan,.75));this.line(l,[x,.035,z],[x4,.035,z+5],mul(C.purple,.7))}}}
  for(let i=0;i<34;i++){let world=(Math.floor(g.z/14)+i-2)*14,z=world-g.z;for(let side of [-1,1]){let x=side*14.6;let y=1.6+1.25*Math.sin(world*.065+side);let c=hue(reduced?.57:(world*.004+side*.1+10)%1,.9,.55);this.diamond(a,x,y,z,.46+(.6*Math.sin(world*.09)**2),c);this.line(l,[x,0,z],[x,y,z],c);if(i%3===0){this.line(l,[x,0,z],[x,0,z+8],C.white);this.box(a,x,.09,z,.2,.08,2.5,c)}}}
@@ -106,7 +136,15 @@ export class Renderer{
  case 'pad':{this.box(a,x,.09,z,1.65,.09,1.9,C.gold);for(let j=0;j<3;j++){let q=z-1.3+j*1.1;this.tri(a,[x-1.15,.21,q],[x+1.15,.21,q],[x,.21,q+.8],C.purple);this.line(l,[x-1.15,.23,q],[x,.23,q+.8],C.white);this.line(l,[x+1.15,.23,q],[x,.23,q+.8],C.white)}break}
  case 'boost':case 'rapid':case 'slow':case 'guard':case 'repair':case 'double':case 'magnet':case 'pierce':case 'wide':case 'drift':case 'overclock':case 'pulse':{const kinds=['repair','double','magnet','pierce','wide','drift','overclock','pulse'],idx=kinds.indexOf(o.kind),c={boost:C.gold,rapid:C.pink,slow:C.purple,guard:C.cyan}[o.kind]??hue((idx*.137+.11)%1,.85,.58);if(idx>=0){for(let j=0;j<idx+3;j++){let t=j*2*Math.PI/(idx+3);this.diamond(a,x+Math.cos(t)*.95,y+1.15+Math.sin(t)*.95,z,.15,c)}}this.diamond(a,x,y+1.15,z,.82,c);this.diamond(a,x,y+1.15,z,.37,C.white);let ang=g.time*1.5;for(let j=0;j<12;j++){let t=j*Math.PI/6+ang,u=t+Math.PI/6;this.line(l,[x+Math.cos(t)*1.25,1.15+Math.sin(t)*1.25,z],[x+Math.cos(u)*1.25,1.15+Math.sin(u)*1.25,z],c)}break}}}
  for(const b of g.bullets){let z=b.z-g.z;this.line(l,[b.x,b.y??1,z-2],[b.x,b.y??1,z+2],C.gold);this.box(a,b.x,b.y??1,z,.07,.07,1,C.gold)}
- for(const f of g.fx){const z=f.z-g.z,r=.5+f.t*9;if(f.kind==='kill'||f.kind==='armor'){const n=reduced?5:f.kind==='kill'?14:5;for(let i=0;i<n;i++){const t=i*2.39996+f.x,dist=f.t*(4+(i%4)*3),xx=f.x+Math.cos(t)*dist,yy=1.1+Math.sin(t)*dist*.65+f.t*2,zz=z+Math.sin(t*2)*dist*.65;this.diamond(a,xx,yy,zz,Math.max(.025,.19*(1-f.t/.65)),mul(i%2?C.gold:C.cyan,Math.max(.25,1-f.t)))}}for(let i=0;i<20;i++){let th=i*Math.PI/10,th2=(i+1)*Math.PI/10,c=f.kind==='hit'?C.pink:C.cyan;this.line(l,[f.x+Math.cos(th)*r,1+Math.sin(th)*r,z],[f.x+Math.cos(th2)*r,1+Math.sin(th2)*r,z],mul(c,1-f.t/.75))}}
+ for(const f of g.fx){
+  const z=f.z-g.z;if(z<-10||z>195)continue;
+  const effect=effectProfile(f,reduced),r=effect.radius,c=effect.color,fade=effect.fade;
+  for(let i=0;i<effect.fragments;i++){const t=i*2.39996+f.x,dist=f.t*(4+(i%4)*3),xx=f.x+Math.cos(t)*dist,yy=1.1+Math.sin(t)*dist*.65+f.t*2,zz=z+Math.sin(t*2)*dist*.65;this.diamond(a,xx,yy,zz,Math.max(.025,.18*fade),mul(i%2?c:C.gold,fade))}
+  for(let i=0;i<effect.segments;i++){const th=i*Math.PI*2/effect.segments,u=(i+1)*Math.PI*2/effect.segments;
+   if(effect.flat)this.line(l,[f.x+Math.cos(th)*r,.08,z+Math.sin(th)*r],[f.x+Math.cos(u)*r,.08,z+Math.sin(u)*r],mul(c,fade));
+   else this.line(l,[f.x+Math.cos(th)*r,1+Math.sin(th)*r*.66,z],[f.x+Math.cos(u)*r,1+Math.sin(u)*r*.66,z],mul(c,fade));
+  }
+ }
  const x=g.x,y=1.05+g.height,bank=g.vx*.024;const p=(a,b,c)=>[x+a,y+b+a*bank,c];this.tri(a,p(0,.35,1.65),p(-1.3,0,-.8),p(0,.55,-.65),C.gold);this.tri(a,p(0,.35,1.65),p(0,.55,-.65),p(1.3,0,-.8),C.pink);this.tri(a,p(0,.35,1.65),p(-1.3,0,-.8),p(-.38,-.16,-1.25),mul(C.purple,.8));this.tri(a,p(0,.35,1.65),p(1.3,0,-.8),p(.38,-.16,-1.25),C.cyan);// Faceted hull, luminous cockpit and twin engine housings.
  this.tri(a,p(0,.35,1.65),p(-.36,.62,-.48),p(0,.79,-.54),[.15,.42,.76]);this.tri(a,p(0,.35,1.65),p(0,.79,-.54),p(.36,.62,-.48),[.23,.74,1]);this.tri(a,p(-.36,.62,-.48),p(.36,.62,-.48),p(0,.79,-.54),C.white);for(const side of [-1,1]){this.quad(a,p(side*.43,.03,-.83),p(side*.66,.02,-.64),p(side*.74,.08,.04),p(side*.43,.22,.33),mul(C.purple,.65));this.line(l,p(side*.12,.58,-.2),p(side*.66,.11,-.62),C.cyan);this.line(l,p(side*1.25,0,-.8),p(side*.8,.02,-.4),C.gold)}for(let s of [-1,1]){this.tri(a,p(s*.43,0,-.7),p(s*.12,0,-.7),p(s*.28,0,-2.8-(g.speed-49)*.045),C.cyan);this.line(l,p(s*1.3,0,-.8),p(s*.4,.14,.7),C.white)}
  // Additional swept winglets, metallic panel facets and luminous engine detail.
