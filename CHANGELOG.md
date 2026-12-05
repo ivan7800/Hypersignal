@@ -1,5 +1,12 @@
 # Changelog
 
+## R13 — Spectral Velocity
+- Eight authored surface materials with distinct geometric markings instead of a uniform grid.
+- Speed-dependent perspective shared by GPU and software, fixed in stable mode.
+- Gate approach chevrons and additional ship facets.
+- Added material, perspective and mesh regression tests; browser capture artifact.
+- Campaign simulation and all encounter data unchanged.
+
 ## R12 — Quality Assurance
 - Guard invalid time and controller input, terminal-state mutations and duplicate jumps.
 - Fix inherited resolution keys and controller selection of unlocked levels.
