@@ -1,5 +1,12 @@
 # Changelog
 
+## R11 — Multiplatform & PWA
+- Select connected gamepad; configurable deadzone and D-pad controls.
+- Multi-pointer touch buttons, focus navigation and compact mobile layout.
+- Persistent resolution profiles, fullscreen and install controls.
+- Scope-isolated offline cache and updated standalone build.
+- Physical device and published offline acceptance still pending.
+
 ## R10 — Arcade Modes
 - Normal conserva selección y progreso de R9. Pure y Endurance encadenan sectores desde el primero, acumulando puntuación y escudos.
 - Endurance empieza con tres escudos y elimina los dos tipos de recuperación.
