@@ -1,4 +1,4 @@
-# HYPER SIGNAL 81 — R13
+# HYPER SIGNAL 81 — R14
 
 Arcade 3D de avance automático con código, gráficos y audio propios, inspirado en las mecánicas generales de Polybius (2017). Proyecto independiente sin afiliación con Llamasoft.
 
@@ -19,3 +19,5 @@ Abrir `JUGAR.html` directamente o ejecutar `start-windows.bat` / `start-linux.sh
 
 
 R13 añade ocho familias de materiales geométricos, marcas de aproximación a puertas, perspectiva dependiente de velocidad y nuevos detalles de nave. El modo de color estable mantiene la perspectiva fija. No modifica la simulación ni el contenido de campaña.
+
+R14 diferencia los 21 modelos anteriormente parametrizados mediante geometrías originales explícitas, añade indicadores de blindaje, efectos locales por evento y marcas de transición entre sectores. Conserva todos los patrones, colisiones y puntuaciones. La calidad artística y el rendimiento en GPU física requieren aceptación manual.
