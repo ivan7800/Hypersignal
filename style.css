@@ -13,3 +13,22 @@
 #panel{max-height:calc(100% - 24px);overscroll-behavior:contain}.platform-options{font-size:12px;color:#c2b9dc;margin:10px 0}.platform-options summary{cursor:pointer;color:#70f5dc}.platform-options label{display:block;margin:8px 0 4px}.platform-options select{width:100%;background:#1a1233;color:#f5f4ff;padding:8px;border:1px solid #6745b1;border-radius:4px}.platform-options input[type=range]{width:100%;accent-color:#70f5dc}.platform-buttons{display:flex;gap:8px;flex-wrap:wrap}.platform-buttons button{padding:10px;background:#1a1233;border:1px solid #6745b1;border-radius:6px}.platform-buttons button[hidden]{display:none}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #70f5dc;outline-offset:3px}#touchControls{display:none;position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));gap:8px;pointer-events:none}#touchControls button{pointer-events:auto;touch-action:none;min-width:52px;min-height:52px;background:#1a1233d9;border:1px solid #7e74bb;border-radius:8px}#fire{margin-left:auto;margin-right:65px}#jump{left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));min-height:52px;padding:8px 12px}@media(pointer:coarse){#touchControls{display:flex}#pause{bottom:100px;right:max(14px,env(safe-area-inset-right))}.touch{display:none}main:has(#panel:not([hidden])) #touchControls,main:has(#panel:not([hidden])) #jump{display:none}}@media(max-width:480px){.hud{padding:10px;gap:5px}.hud>div{min-width:0}.hud small{font-size:9px;letter-spacing:.5px}#shield{letter-spacing:1px}#panel{padding:18px}}
 
 .difficulty-picker p{font-size:11px;margin:6px 0;color:#c2b9dc}#difficultyHud{color:#70f5dc}#panel{border-top:3px solid #70f5dc;scrollbar-color:#6745b1 #100c24}#panel h1{margin:18px 0 14px}#panel #start{box-shadow:0 4px 22px #70f5dc26}#panel #start:hover{background:#a4ffea}.audio-options .settings{margin:10px 0}#notice{padding:0 12px;line-height:1.2} @media(max-height:650px){#panel h1{font-size:clamp(34px,6vw,48px);margin:10px 0}#panel h1 span{display:inline}#panel{padding:16px 22px}.level-picker{margin:8px 0}} @media(prefers-reduced-motion:no-preference){#start{transition:background .15s,box-shadow .15s}}
+
+/* Universal touch layout: safe-area-aware, supports hybrid and desktop touch. */
+html{height:100%;height:100dvh}body,main{height:100%}main{overflow:hidden}
+.hud{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+#panel{max-height:calc(100% - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px));width:min(560px,calc(100% - max(24px,env(safe-area-inset-left) + env(safe-area-inset-right) + 12px)))}
+footer{bottom:max(8px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left))}
+html{--touch-button:54px;--touch-font:12px}
+html[data-touch-size="small"]{--touch-button:44px;--touch-font:10px}
+html[data-touch-size="large"]{--touch-button:64px;--touch-font:14px}
+html[data-touch="on"] #touchControls{display:flex;bottom:max(26px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+html[data-touch="on"] #jump{display:block;right:max(10px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:var(--touch-button);height:var(--touch-button);padding:0;font-size:var(--touch-font)}
+html[data-touch="on"] #touchControls button{width:var(--touch-button);height:var(--touch-button);min-width:0;min-height:0;padding:0;font-size:var(--touch-font)}
+html[data-touch="on"] #fire{margin-right:calc(var(--touch-button) + 8px)}
+html[data-touch="on"] #pause{bottom:calc(max(26px,env(safe-area-inset-bottom)) + var(--touch-button) + 12px);right:max(10px,env(safe-area-inset-right))}
+html[data-touch="off"] #touchControls,html[data-touch="off"] #jump,html[data-touch] .touch,html[data-touch="on"] main:has(#panel:not([hidden])) #touchControls,html[data-touch="on"] main:has(#panel:not([hidden])) #jump{display:none}
+#touchControls button,#jump,#pause{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+@media(max-width:360px){html[data-touch="on"][data-touch-size="large"]{--touch-button:58px}}
+@media(max-width:320px){html[data-touch="on"][data-touch-size="large"]{--touch-button:52px}}
+@media(orientation:portrait){html[data-touch="on"] #notice{top:29%}.hud small{letter-spacing:.35px}}

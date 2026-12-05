@@ -1,5 +1,12 @@
 # Changelog
 
+## R16 — Universal Compatibility
+- Safe-area and dynamic viewport layout for touch devices; portrait/landscape status.
+- Persistent touch visibility and size, controller action remapping, independent pointer tracking.
+- Fullscreen feature detection and Apple web app metadata.
+- Cross-engine browser checks and six new platform regression tests.
+- Campaign, physics, difficulty and audio content unchanged.
+
 ## R15 — Final Polish
 - Normal difficulty presets: relaxed, balanced (default), classic. Classic physics preserved; Pure and Endurance fixed to classic.
 - Progressive speed caps, forgiving gate margins, longer damage immunity, shield recovery at quarter checkpoints.
