@@ -124,39 +124,50 @@ export function levelCourse(level=0){if(!level)return course();const card=LEVELS
  for(let i=0;i<32;i++){const section=Math.floor(i/4),z=(100+i*100)*scale,phrase=PHRASES[+card.phrases[section]],base=phrase[i%4],lim=lateralLimit(z,zones),offset=(section%2?1:-1)*Math.min(16,Math.max(0,lim-13)*.75),x=clamp(base+offset,-lim+3,lim-3);put('gate',x,z);if(level===26&&[8,16,24].includes(i))put('repair',x,z-10);for(let j=1;j<=4;j++)put('dot',x,z-j*10);const f=level<3||i%3===0?FORMATIONS[(card.formation+section+i%4)%FORMATIONS.length]:NEW_FORMATIONS[(section+i+level)%NEW_FORMATIONS.length];for(let j=0;j<3;j++){const spread=level>19?5.7:4.5;put(f[j],x+(j-1)*spread,z+28+j*10,section*.71+j*.9)}if(i%card.hazard===1)put(i%2?'sweeper':'rock',-x,z+68,section*.6);if(i%5===3)put('shield',x,z+73);if(i%card.pad===0)put('pad',x,z+58);if(i%4===0)put(Object.keys(POWERS)[(section+card.formation+level)%12],x,z-49);}
  return out.sort((a,b)=>a.z-b.z);}
 
+// Normal difficulty presets. Classic preserves the original arcade rules.
+export const DIFFICULTIES=Object.freeze({
+ relaxed:'Relajado',balanced:'Equilibrado',classic:'Clásico'
+});
+export function difficultyProfile(id='classic',level=0){
+ const t=clamp(level/49,0,1);
+ if(id==='relaxed')return {id,base:43+t*8,cruise:79+t*12,max:113+t*19,steer:28,gate:2.55,gateEdge:0,inv:3.3,pickup:2.6,hazard:.8,enemy:.72,recovery:2,autofire:true};
+ if(id==='balanced')return {id,base:45+t*12,cruise:88+t*17,max:129+t*26,steer:26-t*2,gate:2.2-t*.25,gateEdge:level<10?0:2.75,inv:2.6-t*.7,pickup:2.3-t*.35,hazard:1.0+t*.15,enemy:.82+t*.13,recovery:1,autofire:false};
+ return {id:'classic',base:BASE+Math.floor(level/10)*3,cruise:CRUISE_MAX,max:MAX,steer:22,gate:1.65,gateEdge:3.25,inv:1.35,pickup:1.6,hazard:1.35,enemy:1,recovery:0,autofire:false};
+}
 export class Game{
- constructor(level=0){this.reset(level)}
- reset(level=0){this.level=level;this.length=levelLength(level);this.zones=levelZones(level);this.x=0;this.vx=0;this.z=0;this.speed=BASE+Math.floor(level/10)*3;this.shields=5;this.score=0;this.combo=1;this.gates=0;this.kills=0;this.time=0;this.inv=0;this.cool=0;this.status='playing';this.objects=levelCourse(level);this.bullets=[];this.events=[];this.fx=[];this.cursor=0;this.height=0;this.vy=0;this.jumpHeld=false;this.powers=Object.fromEntries(Object.keys(POWERS).map(k=>[k,0]));this.pickups=0;this.jumps=0;this.gateStreak=0;this.bestStreak=0}
+ constructor(level=0,difficulty='classic'){this.reset(level,difficulty)}
+ reset(level=0,difficulty='classic'){this.difficulty=difficultyProfile(difficulty,level);this.recoveryStage=0;this.level=level;this.length=levelLength(level);this.zones=levelZones(level);this.x=0;this.vx=0;this.z=0;this.speed=this.difficulty.base;this.shields=5;this.score=0;this.combo=1;this.gates=0;this.kills=0;this.time=0;this.inv=0;this.cool=0;this.status='playing';this.objects=levelCourse(level);this.bullets=[];this.events=[];this.fx=[];this.cursor=0;this.height=0;this.vy=0;this.jumpHeld=false;this.powers=Object.fromEntries(Object.keys(POWERS).map(k=>[k,0]));this.pickups=0;this.jumps=0;this.gateStreak=0;this.bestStreak=0}
  emit(kind,x=this.x,z=this.z){this.events.push(kind);if(['gate','hit','kill','armor','shield','jump','pad','boost','rapid','slow','guard',...Object.keys(POWERS)].includes(kind))this.fx.push({kind,x,z,t:0})}
- activate(kind){if(this.status!=='playing'||!Object.hasOwn(POWERS,kind))return;this.powers[kind]=POWERS[kind];this.pickups++;if(kind==='boost')this.speed=Math.min(MAX,this.speed+30);if(kind==='repair')this.shields=Math.min(5,this.shields+1);if(kind==='pulse'){for(const o of this.objects){if(!o.done&&isEnemy(o.kind)&&o.z>=this.z&&o.z<this.z+65){o.done=true;this.kills++;this.award(ENEMIES[o.kind].score);this.emit('kill',o.x,o.z)}}}this.award(100);this.emit(kind)}
+ activate(kind){if(this.status!=='playing'||!Object.hasOwn(POWERS,kind))return;this.powers[kind]=POWERS[kind];this.pickups++;if(kind==='boost')this.speed=Math.min(this.difficulty.max,this.speed+30);if(kind==='repair')this.shields=Math.min(5,this.shields+1);if(kind==='pulse'){for(const o of this.objects){if(!o.done&&isEnemy(o.kind)&&o.z>=this.z&&o.z<this.z+65){o.done=true;this.kills++;this.award(ENEMIES[o.kind].score);this.emit('kill',o.x,o.z)}}}this.award(100);this.emit(kind)}
  award(points){this.score+=Math.round(points*this.combo*(this.powers.double>0?2:1))}
- jump(pad=false){if(this.status!=='playing'||(!pad&&(this.height>.001||this.vy>0)))return false;this.vy=pad?12:9;this.jumps++;this.emit(pad?'pad':'jump');if(pad)this.speed=Math.min(MAX,this.speed+9);return true}
- hit(){if(this.status!=='playing'||this.inv>0||this.powers.guard>0)return;this.shields--;this.inv=1.35;this.speed=Math.max(BASE,this.speed-20);this.combo=1;this.gateStreak=0;this.powers.boost=0;this.emit('hit');if(!this.shields)this.status='lost'}
+ jump(pad=false){if(this.status!=='playing'||(!pad&&(this.height>.001||this.vy>0)))return false;this.vy=pad?12:9;this.jumps++;this.emit(pad?'pad':'jump');if(pad)this.speed=Math.min(this.difficulty.max,this.speed+9);return true}
+ hit(){if(this.status!=='playing'||this.inv>0||this.powers.guard>0)return;this.shields--;this.inv=this.difficulty.inv;this.speed=Math.max(this.difficulty.id==='classic'?BASE:this.difficulty.base,this.speed-20);this.combo=1;this.gateStreak=0;this.powers.boost=0;this.emit('hit');if(!this.shields)this.status='lost'}
  step(dt,input={}){
   if(this.status!=='playing'||!Number.isFinite(dt)||dt<=0)return;dt=clamp(dt,0,.05);input=input&&typeof input==='object'?input:{};this.time+=dt;this.inv=Math.max(0,this.inv-dt);this.cool-=dt;
   for(const k of Object.keys(this.powers))this.powers[k]=Math.max(0,this.powers[k]-dt);
   if(input.jump&&!this.jumpHeld)this.jump();this.jumpHeld=!!input.jump;
   if(this.height>0||this.vy>0){this.height+=this.vy*dt;this.vy-=24*dt;if(this.height<=0){this.height=0;this.vy=0}}
-  let dir=Number.isFinite(input.axis)?clamp(input.axis,-1,1):0;if(Number.isFinite(input.target))dir=clamp(lateralDelta(input.target,this.x,this.z,this.zones)*.6,-1,1);this.vx+=(dir*(this.powers.drift>0?32:22)-this.vx)*Math.min(1,dt*14);this.x=lateralPosition(this.x+this.vx*dt,this.z,this.zones);
-  const prev=this.z,worldDt=dt*(this.powers.slow>0?.55:1),cap=this.powers.boost>0||this.powers.overclock>0?MAX:CRUISE_MAX;
-  this.speed=Math.max(BASE+Math.floor(this.level/10)*3,this.speed-dt*(this.speed>cap?30:1.8));if(this.powers.boost>0||this.powers.overclock>0)this.speed=Math.min(MAX,this.speed+dt*18);this.z+=this.speed*worldDt;this.x=lateralPosition(this.x,this.z,this.zones);
-  if(input.fire&&this.cool<=0){const rapid=this.powers.rapid>0;this.cool=rapid?.055:.115;const offsets=this.powers.wide>0?[-1.3,-.65,0,.65,1.3]:rapid?[-.82,-.34,.34,.82]:[-.34,.34];for(const off of offsets)this.bullets.push({x:this.x+off,z:this.z+2,y:1+this.height,vx:rapid||this.powers.wide>0?off*6:0,pierce:this.powers.pierce>0,seen:new Set()});this.emit('fire')}
+  let dir=Number.isFinite(input.axis)?clamp(input.axis,-1,1):0;if(Number.isFinite(input.target))dir=clamp(lateralDelta(input.target,this.x,this.z,this.zones)*.6,-1,1);this.vx+=(dir*(this.powers.drift>0?32:this.difficulty.steer)-this.vx)*Math.min(1,dt*14);this.x=lateralPosition(this.x+this.vx*dt,this.z,this.zones);
+  const prev=this.z,worldDt=dt*(this.powers.slow>0?.55:1),cap=this.powers.boost>0||this.powers.overclock>0?this.difficulty.max:this.difficulty.cruise;
+  this.speed=Math.max(this.difficulty.base,this.speed-dt*(this.speed>cap?30:1.8));if(this.powers.boost>0||this.powers.overclock>0)this.speed=Math.min(this.difficulty.max,this.speed+dt*18);this.z+=this.speed*worldDt;this.x=lateralPosition(this.x,this.z,this.zones);
+  if((input.fire||this.difficulty.autofire)&&this.cool<=0){const rapid=this.powers.rapid>0;this.cool=rapid?.055:.115;const offsets=this.powers.wide>0?[-1.3,-.65,0,.65,1.3]:rapid?[-.82,-.34,.34,.82]:[-.34,.34];for(const off of offsets)this.bullets.push({x:this.x+off,z:this.z+2,y:1+this.height,vx:rapid||this.powers.wide>0?off*6:0,pierce:this.powers.pierce>0,seen:new Set()});this.emit('fire')}
   for(const b of this.bullets){let old=b.z,oldX=b.x;b.z+=worldDt*180;b.x+=(b.vx||0)*worldDt;for(let i=this.cursor;i<this.objects.length;i++){const o=this.objects[i];if(o.z>b.z+2)break;const t=clamp((o.z-old)/Math.max(.001,b.z-old),0,1);if(o.done||!isEnemy(o.kind)||o.z<old-2||b.seen?.has(o))continue;const e=ENEMIES[o.kind],pose=enemyPose(o,prev+(this.z-prev)*t,this.zones);if(Math.abs(lateralDelta(pose.x,oldX+(b.x-oldX)*t,o.z,this.zones))>e.r||Math.abs((b.y??1)-pose.y)>1.05)continue;b.dead=!b.pierce;if(b.pierce)(b.seen??=new Set()).add(o);o.hp=(o.hp??e.hp)-1;if(o.hp<=0){o.done=true;this.kills++;this.award(e.score);this.emit('kill',pose.x,o.z)}else this.emit('armor',pose.x,o.z);if(!b.pierce)break}}
   this.bullets=this.bullets.filter(b=>!b.dead&&b.z<this.z+160&&b.z>this.z-10);
   for(let i=this.cursor;i<this.objects.length;i++){
    const o=this.objects[i];if(o.z>this.z)break;if(o.done)continue;o.done=true;if(o.z<prev)continue;
    const pose=isEnemy(o.kind)?enemyPose(o,o.z,this.zones):{x:obstacleX(o,o.z,this.zones),y:1.05},d=Math.abs(lateralDelta(pose.x,this.x,o.z,this.zones)),ground=this.height<.8;
    switch(o.kind){
-    case 'gate':if(d<1.65){this.gates++;this.gateStreak++;this.bestStreak=Math.max(this.bestStreak,this.gateStreak);this.speed=Math.min(MAX,Math.max(this.speed,Math.min(cap,this.speed+12)));this.combo=Math.min(12,this.combo+.5);this.award(250);this.emit('gate',o.x,o.z)}else{this.gateStreak=0;if(d<3.25)this.hit()}break;
+    case 'gate':if(d<this.difficulty.gate){this.gates++;this.gateStreak++;this.bestStreak=Math.max(this.bestStreak,this.gateStreak);this.speed=Math.min(this.difficulty.max,Math.max(this.speed,Math.min(cap,this.speed+12)));this.combo=Math.min(12,this.combo+.5);this.award(250);this.emit('gate',o.x,o.z)}else{this.gateStreak=0;if(d<this.difficulty.gateEdge)this.hit()}break;
     case 'dot':if(d<(this.powers.magnet>0?5:1.2)&&ground)this.award(15);break;
-    case 'shield':if(d<1.5&&this.height<1.4){this.shields=Math.min(5,this.shields+1);this.emit('shield')}break;
+    case 'shield':if(d<(this.difficulty.id==='classic'?1.5:this.difficulty.pickup)&&this.height<1.4){this.shields=Math.min(5,this.shields+1);this.emit('shield')}break;
     case 'pad':if(d<1.65&&ground)this.jump(true);break;
-    case 'boost':case 'rapid':case 'slow':case 'guard':case 'repair':case 'double':case 'magnet':case 'pierce':case 'wide':case 'drift':case 'overclock':case 'pulse':if(d<1.6&&this.height<1.4)this.activate(o.kind);break;
-    case 'rock':case 'sweeper':if(d<1.35&&this.height<2)this.hit();break;
-    default:if(isEnemy(o.kind)&&d<ENEMIES[o.kind].r+.3&&Math.abs(1+this.height-pose.y)<1.35)this.hit();
+    case 'boost':case 'rapid':case 'slow':case 'guard':case 'repair':case 'double':case 'magnet':case 'pierce':case 'wide':case 'drift':case 'overclock':case 'pulse':if(d<this.difficulty.pickup&&this.height<1.4)this.activate(o.kind);break;
+    case 'rock':case 'sweeper':if(d<this.difficulty.hazard&&this.height<2)this.hit();break;
+    default:if(isEnemy(o.kind)&&d<(ENEMIES[o.kind].r+.3)*this.difficulty.enemy&&Math.abs(1+this.height-pose.y)<1.35)this.hit();
    }
    if(this.status==='lost')break;
   }
+  if(this.status==='playing'&&this.difficulty.recovery>0){const checkpoint=Math.min(3,Math.floor(this.z/this.length*4));while(this.recoveryStage<checkpoint){this.recoveryStage++;const before=this.shields;this.shields=Math.min(5,this.shields+this.difficulty.recovery);if(this.shields>before)this.emit('shield')}}
   while(this.cursor<this.objects.length&&this.objects[this.cursor].z<this.z-5)this.cursor++;this.fx=this.fx.filter(f=>(f.t+=dt)<.65);if(this.z>=this.length&&this.status==='playing'){this.status='won';this.emit('win')}
  }
 }

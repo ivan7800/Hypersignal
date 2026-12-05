@@ -26,10 +26,10 @@ export function saveArcadeStats(storage,stats){try{storage?.setItem(ARCADE_KEY,J
 export class ArcadeRun{
   constructor(game=new Game()){this.game=game;this.cancel()}
   cancel(){this.kind='normal';this.total=0;this.kills=0;this.gates=0;this.seconds=0;this.completed=0;this.result=null;this.active=false}
-  begin(kind='normal',selected=0){
+  begin(kind='normal',selected=0,difficulty='classic'){
     this.cancel();this.kind=validMode(kind);this.active=true;
     const level=this.kind==='normal'?clamp(Math.trunc(Number(selected)||0),0,LEVELS.length-1):0;
-    this.game.reset(level);if(this.kind==='endurance'){this.game.shields=3;this.removeRecovery()}return this.game;
+    this.game.reset(level,this.kind==='normal'?difficulty:'classic');if(this.kind==='endurance'){this.game.shields=3;this.removeRecovery()}return this.game;
   }
   removeRecovery(){this.game.objects=this.game.objects.filter(o=>o.kind!=='shield'&&o.kind!=='repair')}
   get score(){return this.active?this.total+(this.result?0:this.game.score):0}

@@ -1,5 +1,12 @@
 # Changelog
 
+## R15 — Final Polish
+- Normal difficulty presets: relaxed, balanced (default), classic. Classic physics preserved; Pure and Endurance fixed to classic.
+- Progressive speed caps, forgiving gate margins, longer damage immunity, shield recovery at quarter checkpoints.
+- Separate Normal records per difficulty and shared campaign unlocks.
+- Compact menu and difficulty HUD; avoid redundant gamepad text writes.
+- Automated delayed-input campaign calibration and difficulty regression tests.
+
 ## R14 — Premium Arcade
 - 21 individually authored enemy silhouettes replacing the shared procedural template; all nine original models retained.
 - Local event-specific effects, armor indicators and sector-entry floor markers.

@@ -26,6 +26,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r14-browser-captures
+          name: r15-browser-captures
           path: qa-captures/
           if-no-files-found: warn
