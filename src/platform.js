@@ -1,6 +1,6 @@
 export const GRAPHICS = Object.freeze({low:.75,balanced:1,high:1.6});
 export function graphicsScale(preset='balanced',dpr=1,software=false){
-  const limit=GRAPHICS[preset]||GRAPHICS.balanced;
+  const limit=Object.hasOwn(GRAPHICS,preset)?GRAPHICS[preset]:GRAPHICS.balanced;
   return Math.min(Number.isFinite(dpr)&&dpr>0?dpr:1,limit,software?1:Infinity);
 }
 export function activeGamepad(pads=[]){return Array.from(pads||[]).find(p=>p&&p.connected!==false)||null}
@@ -21,3 +21,10 @@ export function readPlatformPrefs(storage,reduce=false){
   }catch{return defaults}
 }
 export function savePlatformPrefs(storage,prefs){try{if(!storage)return false;storage.setItem('hyper81-platform-r11',JSON.stringify(prefs));return true}catch{return false}}
+
+// Directional menu navigation must not skip disabled campaign levels.
+export function nextEnabledOption(options,index,direction){
+  const step=Math.sign(direction);if(!step)return index;
+  for(let i=index+step;i>=0&&i<options.length;i+=step){if(!options[i].disabled)return i}
+  return index;
+}
