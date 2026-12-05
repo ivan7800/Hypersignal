@@ -1,4 +1,4 @@
-# HYPER SIGNAL 81 — R11
+# HYPER SIGNAL 81 — R12
 
 Arcade 3D de avance automático con código, gráficos y audio propios, inspirado en las mecánicas generales de Polybius (2017). Proyecto independiente sin afiliación con Llamasoft.
 
@@ -14,5 +14,6 @@ Abrir `JUGAR.html` directamente o ejecutar `start-windows.bat` / `start-linux.sh
 
 ## Desarrollo
 
-`main` es la rama de referencia. Mantener el código modular, la edición autónoma y las rutas relativas para Pages. Modos: Normal (selección desbloqueada), Pure (50 sectores desde el primero, puntuación y escudos acumulados), Endurance (tres escudos, sin recuperación). Los modos continuos no se guardan al cerrar el navegador; el progreso de Normal y estadísticas sí. R11 añade selección de mando conectado, cruceta, zona muerta configurable, botones táctiles simultáneos, perfiles de resolución y controles de instalación y pantalla completa. La caché se prepara tras la primera visita por HTTPS; la instalación depende del navegador. La compatibilidad física y la prueba offline publicada están pendientes. Siguiente fase: QA integral.
+`main` es la rama de referencia. Mantener el código modular, la edición autónoma y las rutas relativas para Pages. Modos: Normal (selección desbloqueada), Pure (50 sectores desde el primero, puntuación y escudos acumulados), Endurance (tres escudos, sin recuperación). Los modos continuos no se guardan al cerrar el navegador; el progreso de Normal y estadísticas sí. R11 añade selección de mando conectado, cruceta, zona muerta configurable, botones táctiles simultáneos, perfiles de resolución y controles de instalación y pantalla completa. La caché se prepara tras la primera visita por HTTPS; la instalación depende del navegador. La compatibilidad física y la prueba offline publicada están pendientes. R12 añade pruebas adversariales, recuperación del contexto WebGL, manejo de entradas inválidas, navegación de selectores mediante cruceta y comprobaciones de navegador con Playwright en CI. La aceptación en dispositivos físicos, la mezcla musical y el parecido jugable con la referencia siguen pendientes.
+
 

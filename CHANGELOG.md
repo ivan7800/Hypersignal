@@ -1,5 +1,12 @@
 # Changelog
 
+## R12 — Quality Assurance
+- Guard invalid time and controller input, terminal-state mutations and duplicate jumps.
+- Fix inherited resolution keys and controller selection of unlocked levels.
+- Pause and restore after WebGL context loss; reset input on finish/abandon.
+- Offline shell URLs accept query parameters without crossing scope.
+- Nine regression tests and Chromium smoke workflow (desktop, mobile, offline and standalone).
+
 ## R11 — Multiplatform & PWA
 - Select connected gamepad; configurable deadzone and D-pad controls.
 - Multi-pointer touch buttons, focus navigation and compact mobile layout.
