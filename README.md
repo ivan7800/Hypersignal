@@ -1,4 +1,4 @@
-# HYPER SIGNAL 81 — R15
+# HYPER SIGNAL 81 — R16
 
 Arcade 3D de avance automático con código, gráficos y audio propios, inspirado en las mecánicas generales de Polybius (2017). Proyecto independiente sin afiliación con Llamasoft.
 
@@ -23,3 +23,5 @@ R13 añade ocho familias de materiales geométricos, marcas de aproximación a p
 R14 diferencia los 21 modelos anteriormente parametrizados mediante geometrías originales explícitas, añade indicadores de blindaje, efectos locales por evento y marcas de transición entre sectores. Conserva todos los patrones, colisiones y puntuaciones. La calidad artística y el rendimiento en GPU física requieren aceptación manual.
 
 R15: Normal permite Relajado (disparo automático y recuperación 2 escudos por cuarto), Equilibrado (predeterminado: velocidad gradual, margen de puerta mayor y recuperación de 1 escudo por cuarto), Clásico (reglas anteriores). Tres recuperaciones máximas por nivel, nunca resucitan. Desbloqueos compartidos y récords separados por dificultad; Pure/Endurance mantienen reglas clásicas. No se garantiza dificultad humana mediante pruebas automáticas.
+
+R16: controles táctiles automáticos, visibles u ocultos, tres tamaños, márgenes seguros, orientación adaptable y reasignación de disparo/salto/pausa para mandos con distribución estándar. Se guarda la configuración. CI incorpora Chromium, Firefox y WebKit; WebKit de escritorio emulado no equivale a Safari real de iOS. El juego sigue siendo una candidata a GOLD hasta aceptación física.

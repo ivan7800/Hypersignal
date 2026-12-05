@@ -1,5 +1,5 @@
 const PREFIX='hyper-signal-81:'+self.registration.scope+':';
-const CACHE=PREFIX+'r15';
+const CACHE=PREFIX+'r16';
 const FILES=['./','./index.html','./style.css','./src/platform.js','./src/main.js','./src/audio.js','./src/arcade.js','./JUGAR.html','./src/core.js','./src/render.js','./manifest.webmanifest','./icon.svg'];
 const urls=new Set(FILES.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));

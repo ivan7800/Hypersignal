@@ -8,6 +8,6 @@ js=js.replace("import {Game,LENGTH,MAX,BASE,HALF,clamp,lateralLimit,LEVELS,POWER
 js=js.replace("import {AudioEngine,trackForLevel} from './audio.js';",'')
 js=js.replace("import {Game,LEVELS,clamp} from './core.js';",'')
 js=js.replace("import {ArcadeRun,MODE_INFO,ACHIEVEMENTS,readArcadeStats,saveArcadeStats,recordArcadeStage} from './arcade.js';",'')
-js=js.replace("import {graphicsScale} from './platform.js';",'').replace("import {activeGamepad,padInput,readPlatformPrefs,savePlatformPrefs,nextEnabledOption} from './platform.js';",'')
+js=js.replace("import {graphicsScale} from './platform.js';",'').replace("import {activeGamepad,padInput,readPlatformPrefs,savePlatformPrefs,nextEnabledOption,DEFAULT_MAPPING,normalizeMapping,readUniversal,saveUniversal,touchVisible,screenOrientation,PointerActions} from './platform.js';",'')
 html=html.replace('<script type="module" src="src/main.js"></script>','<script type="module">'+js+'</script>')
 (root/'JUGAR.html').write_text(html,encoding='utf-8')

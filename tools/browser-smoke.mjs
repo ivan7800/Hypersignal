@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
+const engine=process.env.BROWSER_ENGINE||'chromium',browserType={chromium,firefox,webkit}[engine];assert.ok(browserType);
 const root=resolve(new URL('..',import.meta.url).pathname),prefix='/Hypersignal/';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const file=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!file.startsWith(root+sep)){res.writeHead(403).end();return}const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'}).end(data)}catch{res.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port+prefix;
 let browser;try{
-  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  browser=await browserType.launch(engine==='chromium'?{headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{headless:true});
   const context=await browser.newContext({viewport:{width:960,height:540}});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await page.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl),{},{timeout:20000});
@@ -17,14 +18,14 @@ let browser;try{
   await page.locator('#arcadeMode').selectOption('pure');assert.ok(await page.locator('#level').isDisabled());assert.ok(await page.locator('#difficulty').isDisabled());
   await page.locator('#arcadeMode').selectOption('normal');assert.ok(await page.locator('#level').isEnabled());
   await page.locator('#start').click();await page.waitForFunction(()=>document.querySelector('#panel').hidden);
-  await page.keyboard.down('Space');await page.waitForFunction(()=>parseFloat(document.querySelector('#progress').style.width)>0,{},{timeout:20000});await page.keyboard.up('Space');await mkdir('qa-captures',{recursive:true});await page.screenshot({path:'qa-captures/r15-gameplay.png'});
+  await page.keyboard.down('Space');await page.waitForFunction(()=>parseFloat(document.querySelector('#progress').style.width)>0,{},{timeout:20000});await page.keyboard.up('Space');await mkdir('qa-captures',{recursive:true});await page.screenshot({path:'qa-captures/r16-gameplay.png'});
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#panel').hidden&&document.querySelector('#start').textContent.includes('CONTINUAR'));
   await page.locator('#start').click();await page.waitForFunction(()=>document.querySelector('#panel').hidden);
   await page.keyboard.press('Escape');await page.locator('#abandon').click();
-  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
+  if(engine==='chromium'){await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
   await context.setOffline(true);await page.goto(url+'?offline=1');await page.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl),{},{timeout:20000});
   await page.locator('#start').click();await page.waitForFunction(()=>document.querySelector('#panel').hidden);await page.keyboard.press('Escape');
-  await context.setOffline(false);await page.goto(url+'JUGAR.html');await page.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl),{},{timeout:20000});
-  assert.deepEqual(errors,[]);console.log('PASS desktop: game, modes, keyboard, pause, offline query, standalone; renderer='+await page.locator('html').getAttribute('data-webgl'));
-  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});const mp=await mobile.newPage();mp.on('pageerror',e=>errors.push(e.message));await mp.goto(url);await mp.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl),{},{timeout:20000});await mp.locator('#start').click();await mp.waitForFunction(()=>document.querySelector('#panel').hidden);assert.ok(await mp.locator('#left').isVisible());assert.ok(await mp.locator('#fire').isVisible());await mp.locator('#fire').tap();await mp.locator('#pause').tap();assert.ok(await mp.locator('#panel').isVisible());assert.deepEqual(errors,[]);console.log('PASS emulated mobile: touch controls and pause');await mp.screenshot({path:'qa-captures/r15-mobile.png'});
+  await context.setOffline(false);}await page.goto(url+'JUGAR.html');await page.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl),{},{timeout:20000});
+  assert.deepEqual(errors,[]);console.log('PASS '+engine+' desktop: game, modes, keyboard, pause, standalone'+(engine==='chromium'?', offline query':'')+'; renderer='+await page.locator('html').getAttribute('data-webgl'));
+  const mobile=await browser.newContext({viewport:{width:390,height:844},...(engine!=='firefox'?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{})});const mp=await mobile.newPage();mp.on('pageerror',e=>errors.push(e.message));await mp.goto(url);await mp.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl),{},{timeout:20000});await mp.locator('.platform-options').filter({has:mp.locator('#touchMode')}).locator('summary').click();await mp.locator('#touchMode').selectOption('on');await mp.locator('#touchSize').selectOption('large');await mp.locator('#mapFire').selectOption('4');await mp.reload();await mp.waitForFunction(()=>['ready','fallback'].includes(document.documentElement.dataset.webgl));assert.equal(await mp.locator('#touchMode').inputValue(),'on');assert.equal(await mp.locator('#touchSize').inputValue(),'large');assert.equal(await mp.locator('#mapFire').inputValue(),'4');await mp.locator('#start').click();await mp.waitForFunction(()=>document.querySelector('#panel').hidden);assert.ok(await mp.locator('#left').isVisible());assert.ok(await mp.locator('#fire').isVisible());if(engine==='firefox'){await mp.locator('#fire').click();await mp.locator('#pause').click()}else{await mp.locator('#fire').tap();await mp.locator('#pause').tap()}assert.ok(await mp.locator('#panel').isVisible());assert.deepEqual(errors,[]);console.log('PASS emulated mobile: touch controls and pause');await mp.screenshot({path:'qa-captures/r16-mobile.png'});
 }finally{await browser?.close();server.close()}
