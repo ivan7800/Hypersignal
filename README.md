@@ -1,10 +1,10 @@
-# HYPER SIGNAL 81 — R10
+# HYPER SIGNAL 81 — R11
 
 Arcade 3D de avance automático con código, gráficos y audio propios, inspirado en las mecánicas generales de Polybius (2017). Proyecto independiente sin afiliación con Llamasoft.
 
 ## Jugar
 
-https://ivan7800.github.io/Hypersignal/ (requiere activar GitHub Pages).
+https://ivan7800.github.io/Hypersignal/.
 
 Abrir `JUGAR.html` directamente o ejecutar `start-windows.bat` / `start-linux.sh` con Python 3.
 
@@ -14,4 +14,5 @@ Abrir `JUGAR.html` directamente o ejecutar `start-windows.bat` / `start-linux.sh
 
 ## Desarrollo
 
-`main` es la rama de referencia. Mantener el código modular, la edición autónoma y las rutas relativas para Pages. Modos: Normal (selección desbloqueada), Pure (50 sectores desde el primero, puntuación y escudos acumulados), Endurance (tres escudos, sin recuperación). Los modos continuos no se guardan al cerrar el navegador; el progreso de Normal y estadísticas sí. Próxima fase: multiplataforma y PWA.
+`main` es la rama de referencia. Mantener el código modular, la edición autónoma y las rutas relativas para Pages. Modos: Normal (selección desbloqueada), Pure (50 sectores desde el primero, puntuación y escudos acumulados), Endurance (tres escudos, sin recuperación). Los modos continuos no se guardan al cerrar el navegador; el progreso de Normal y estadísticas sí. R11 añade selección de mando conectado, cruceta, zona muerta configurable, botones táctiles simultáneos, perfiles de resolución y controles de instalación y pantalla completa. La caché se prepara tras la primera visita por HTTPS; la instalación depende del navegador. La compatibilidad física y la prueba offline publicada están pendientes. Siguiente fase: QA integral.
+
